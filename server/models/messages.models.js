@@ -14,7 +14,7 @@ export async function getIdMessage(offset) {
   return result[0]?.id ?? 0;
 }
 
-export async function recoverMessages(lastId) {
+export async function readDbMessages(lastId) {
   const [rows] = await db.query(
     "SELECT m.id, m.iv, m.tag, m.content, m.created_at, u.user FROM messages m left join users u on u.id = m.user_id  WHERE m.id > ? ORDER BY m.id",
     [lastId],

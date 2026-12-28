@@ -1,7 +1,7 @@
 import jwt from "jsonwebtoken";
 import { parseCookie } from "cookie";
 import {
-  recoverMessages,
+  readDbMessages,
   writeDbMessage,
   getIdMessage,
 } from "../models/messages.models.js";
@@ -66,70 +66,58 @@ export function registerChat(io) {
     async function getUsers() {
       try {
         const users = await userList();
-
         io.emit("user list", users, Array.from(connectedUsers));
       } catch (e) {
         console.log(e);
       }
     }
 
-    async function getMessages() {
+    function decipherRows(rows) {
+      rows.forEach((row) => {
+        try {
+          const msgDeciphred = decipherMsg({
+            iv: row.iv,
+            tag: row.tag,
+            ciphredMsg: row.content,
+          });
+          row.content = msgDeciphred;
+        } catch {
+          row.content = "Message not found";
+        }
+      });
+      return rows;
+    }
+
+    async function loadMessages() {
       try {
         let offset = msgPerPage;
-
         const defaultIdMessage = await getIdMessage(offset);
         const lastIdMessage =
           socket.handshake.auth.lastIdMessage ?? defaultIdMessage;
-
-        const rows = await recoverMessages(lastIdMessage);
-
-        rows.forEach((row) => {
-          try {
-            const msgDecipher = decipherMsg({
-              iv: row.iv,
-              tag: row.tag,
-              ciphredMsg: row.content,
-            });
-            row.content = msgDecipher;
-          } catch {
-            row.content = "Message not found";
-          }
-        });
-
-        socket.emit("chat message", rows);
+        const rows = await readDbMessages(lastIdMessage);
+        socket.emit("chat message", decipherRows(rows));
       } catch (e) {
         console.log(e);
       }
     }
 
-    async function getOldMessages(page) {
+    async function loadOldMessages(page) {
       try {
         let offset = msgPerPage * page;
-
         const defaultIdMessage = await getIdMessage(offset);
         const lastPage = defaultIdMessage === 0 ? true : false;
-        const rows = await recoverMessages(defaultIdMessage);
-
-        rows.forEach((row) => {
-          const msgDecipher = decipherMsg({
-            iv: row.iv,
-            tag: row.tag,
-            ciphredMsg: row.content,
-          });
-          row.content = msgDecipher;
-        });
-
-        socket.emit("load older", rows, lastPage);
+        const rows = await readDbMessages(defaultIdMessage);
+        socket.emit("load older", decipherRows(rows), lastPage);
       } catch (e) {
         console.log(e);
       }
     }
 
     socket.on("chat message", saveMessage);
-    socket.on("load older", getOldMessages);
+    socket.on("load older", loadOldMessages);
 
     if (!socket.recovered) {
-      await getMessages();
+      await loadMessages();
     }
   });
 }

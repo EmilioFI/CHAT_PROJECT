@@ -24,8 +24,8 @@ export function decipherMsg({ iv, tag, ciphredMsg }) {
 
   decipher.setAuthTag(Buffer.from(tag, "hex"));
 
-  const texto =
+  const deciphredMsg =
     decipher.update(ciphredMsg, "hex", "utf8") + decipher.final("utf8");
 
-  return texto;
+  return deciphredMsg;
 }
