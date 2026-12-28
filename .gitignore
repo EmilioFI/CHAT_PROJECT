@@ -1,0 +1,16 @@
+# Dependencias y compilación
+node_modules/
+dist/
+build/
+coverage/
+
+# Entornos y secretos
+.env
+.env.*
+!.env.example
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

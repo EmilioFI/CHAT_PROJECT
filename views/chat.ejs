@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chat Online</title>
+    <link rel="stylesheet" href="/css/chat.css" />
+  </head>
+
+  <body data-user="<%= user %>">
+    
+    <% if (user) { %>
+    <main class="chat-room">
+      <script type="module" src="/js/chat.js"></script>
+      <section class="users">
+        <ul id="users__list"></ul>
+      </section>
+      <section id="chat">
+        <header class="chat__header">
+          <h2>Hola, <%= user %></h2>
+          
+          <form method="post" action="/logout">
+            <button class="chat__disconnect-btn" type="submit">Desconectar<span><%- include('partials/icons/exit') %></span></button>
+          </form>
+        </header>
+        <button id="load-more" hidden><span><%- include('partials/icons/caret-up') %></span> Ver más</button>
+        <ul id="messages"></ul>
+        <form id="chat-form">
+          <input
+            type="text"
+            name="message"
+            id="input"
+            placeholder="type a message"
+            autocomplete="off"
+          />
+          <button class="form__button" type="submit">Send</button>
+        </form>
+      </section>
+    </main>
+    
+    <% } else { %>
+    <script src="/js/login.js" defer></script>
+    <h1>Mi chat online</h1>
+      
+    <section class="login-register">
+      <form method="post" id="login-form">
+        <input type="text" id="user" name="user" placeholder="usuario" required />
+        <input type="password" id="password" name="password" placeholder="contraseña" required />
+        <button type="submit"><span><%- include('partials/icons/enter') %></span>Entrar</button>
+        <ul id="login-message" class="alert-messages"></ul>
+      </form>
+      <details>
+      <summary>¿No estás registrado? Pulsa aquí.</summary>
+        <form method="post" id="register-form">
+          <input type="text" id="register-user" name="register-user" placeholder="Usuario" required />
+          <input
+            type="password"
+            id="register-password"
+            name="register-password"
+            placeholder="Contraseña"
+            required
+          />
+          <input
+            type="password"
+            id="confirm-password"
+            name="confirm-password"
+            placeholder="Repite contraseña"
+            required
+          />
+          <button type="submit">Regístrate</button>
+          <ul id="register-message" class="alert-messages"></ul>
+        </form>
+      </details>
+    </section>
+    
+    <% } %>
+  </body>
+</html>
